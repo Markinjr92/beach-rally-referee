@@ -7,7 +7,6 @@ import {
   formatMatchClock,
   liveElapsedSec,
   isLivePublicMatch,
-  currentSetLine,
   type BeachPublicMatch,
 } from '@/lib/beachPublicApi';
 import { cn } from '@/lib/utils';
@@ -16,7 +15,7 @@ type Filter = 'live' | 'completed' | 'all';
 
 function setsMini(m: BeachPublicMatch) {
   if (!m.sets?.length) return null;
-  return m.sets.map((s) => `${s.a}-${s.b}`).join(' · ');
+  return m.sets.map((s, index) => `Set ${index + 1}: ${s.a}–${s.b}`).join(' · ');
 }
 
 function MatchCard({ m, compact, onDeleted }: { m: BeachPublicMatch; compact?: boolean; onDeleted?: (id: string) => void }) {
@@ -88,14 +87,27 @@ function MatchCard({ m, compact, onDeleted }: { m: BeachPublicMatch; compact?: b
             <div className="font-bold leading-tight truncate">{m.team_a_name}</div>
             <div className="text-[11px] text-pink-300 truncate">{(m.team_a_players || []).join(' · ')}</div>
           </div>
-          <div className="text-center min-w-[4.5rem]">
-            <div className="text-2xl font-black tabular-nums">
-              <span className="text-pink-300">{m.sets_won_a}</span>
-              <span className="text-white/50 mx-1">×</span>
-              <span className="text-amber-300">{m.sets_won_b}</span>
-            </div>
-            {m.status === 'in_progress' && (
-              <div className="text-xs text-white/70 tabular-nums">{currentSetLine(m)}</div>
+          <div className="text-center min-w-[5rem]">
+            {m.status === 'in_progress' ? (
+              <>
+                <div className="text-[10px] font-semibold uppercase tracking-wide text-white/65">
+                  Set {m.current_set + 1}
+                </div>
+                <div className={cn('my-1 font-black leading-none tabular-nums', compact ? 'text-3xl' : 'text-4xl sm:text-5xl')}>
+                  <span className="text-pink-300">{m.score_a}</span>
+                  <span className="text-white/50 mx-1">×</span>
+                  <span className="text-amber-300">{m.score_b}</span>
+                </div>
+                <div className="text-xs font-semibold text-white/80 tabular-nums">
+                  Sets: {m.sets_won_a} - {m.sets_won_b}
+                </div>
+              </>
+            ) : (
+              <div className="text-2xl font-black tabular-nums">
+                <span className="text-pink-300">{m.sets_won_a}</span>
+                <span className="text-white/50 mx-1">×</span>
+                <span className="text-amber-300">{m.sets_won_b}</span>
+              </div>
             )}
           </div>
           <div className="text-left">
@@ -104,7 +116,9 @@ function MatchCard({ m, compact, onDeleted }: { m: BeachPublicMatch; compact?: b
           </div>
         </div>
         {setsMini(m) && (
-          <p className="text-center text-xs text-white/55 mt-2">Sets {setsMini(m)}</p>
+          <p className="text-center text-xs text-white/55 mt-2">
+            {m.status === 'in_progress' ? 'Sets anteriores' : 'Parciais'}: {setsMini(m)}
+          </p>
         )}
         <p className="text-center text-xs text-white/50 mt-1">Árbitro: {m.referee_name}</p>
       </Link>
