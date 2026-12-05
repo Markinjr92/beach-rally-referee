@@ -2318,7 +2318,17 @@ export default function RefereeDesk() {
       ? game.teamA.name
       : game.teamB.name
     : 'Configuração pendente';
-  const serverPlayerDisplay = isCurrentSetConfigured ? gameState.currentServerPlayer : '-';
+  const serverPlayerIndex = currentSetConfig?.teams[
+    gameState.currentServerTeam === 'A' ? 'teamA' : 'teamB'
+  ]?.jerseyAssignment[String(gameState.currentServerPlayer)];
+  const serverPlayerName = typeof serverPlayerIndex === 'number'
+    ? getPlayersByTeam(gameState.currentServerTeam)[serverPlayerIndex]?.name?.trim()
+    : '';
+  const serverPlayerDisplay = isCurrentSetConfigured
+    ? serverPlayerName
+      ? `${gameState.currentServerPlayer} - ${serverPlayerName}`
+      : gameState.currentServerPlayer
+    : '-';
   const leftTeamColorClass = leftTeam === 'A' ? 'bg-team-a' : 'bg-team-b';
   const rightTeamColorClass = rightTeam === 'A' ? 'bg-team-a' : 'bg-team-b';
   const leftScoreButtonVariant = leftTeam === 'A' ? 'team' : 'teamB';
@@ -2958,7 +2968,7 @@ export default function RefereeDesk() {
                 <div className="space-y-1 text-sm text-amber-200">
                   <div className="flex items-center justify-center gap-2">
                     <Zap className="h-4 w-4" />
-                    Sacando: {serverTeamName} ({gameState.currentServerPlayer})
+                    Sacando: {serverTeamName} ({serverPlayerDisplay})
                   </div>
                   <div className="flex items-center justify-center gap-2">
                     <ArrowLeftRight className="h-4 w-4" />
